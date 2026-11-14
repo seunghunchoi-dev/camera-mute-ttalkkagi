@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      화면이 없는 '딸깍이 엔진'.
+      옛 안드로이드 방식(targetSdk 22)이라 숨은 시스템 설정을 바꿀 수 있다.
+      자기 화면(Activity)이 없으므로 '이전 버전용 앱' 경고가 뜨지 않는다.
+      조작은 같은 서명 키로 만든 '카메라 무음딸깍이' 앱만 할 수 있다.
+    -->
+    <permission
+        android:name="com.gwchoi.cameramute.permission.CONTROL"
+        android:label="딸깍이 엔진 제어"
+        android:protectionLevel="signature" />
+
+    <!-- targetSdk 22 앱은 설치 시 자동으로 허용된다 -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- 휴대폰이 켜질 때·잠금을 풀 때 무음 자동 유지 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name">
+
+        <receiver
+            android:name=".CommandReceiver"
+            android:exported="true"
+            android:permission="com.gwchoi.cameramute.permission.CONTROL">
+            <intent-filter>
+                <action android:name="com.gwchoi.cameramute.engine.SET" />
+                <action android:name="com.gwchoi.cameramute.engine.STATUS" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- 잠금을 풀 때마다 한 번 더 확인: 업데이트 뒤 셔터음이 부팅보다 늦게 되돌아가는 경우 대비.
+                     targetSdk 22 라서 매니페스트로 받을 수 있다(26 이상은 막힘). -->
+                <action android:name="android.intent.action.USER_PRESENT" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

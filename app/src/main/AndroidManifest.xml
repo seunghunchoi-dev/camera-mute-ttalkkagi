@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 휴대폰 자신의 무선 디버깅(adbd)에 127.0.0.1 로 접속 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 무선 디버깅 포트를 mDNS 로 찾기 -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 알림에서 페어링 코드 입력 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- 화면 없는 딸깍이 엔진(com.gwchoi.cameramute.toggle)을 부를 권한. 같은 서명 키의 앱끼리만 허용 -->
+    <permission
+        android:name="com.gwchoi.cameramute.permission.CONTROL"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.gwchoi.cameramute.permission.CONTROL" />
+
+    <queries>
+        <package android:name="com.samsung.android.app.routines" />
+        <package android:name="com.gwchoi.cameramute.toggle" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.CameraMute">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".PairingService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
+
+        <!-- 빠른 설정(알림창 위 버튼) 타일. 딸깍이 엔진이 있으면 디버깅 없이 바꾼다 -->
+        <service
+            android:name=".MuteTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>
