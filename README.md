@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="../../releases/latest/download/CameraMuteTtalkkagi.apk"><b>APK 다운로드</b></a>
-  · <a href="../../releases/download/v2.2.1-docs.1/CameraMuteTtalkkagi-Manual.pdf">PDF 설명서</a>
+  · <a href="../../releases/download/v2.2.1-docs.2/CameraMuteTtalkkagi-Manual.pdf">PDF 설명서</a>
   · <a href="../../wiki">웹 설명서</a>
   · <a href="../../releases/latest">변경 사항</a>
 </p>
