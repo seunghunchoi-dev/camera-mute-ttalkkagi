@@ -9,26 +9,29 @@ import kotlin.concurrent.thread
 
 /**
  * 빠른 설정 패널의 [무음딸깍이] 타일. 누를 때마다 무음 ↔ 셔터음을 바꾼다.
- * 실제 변경은 화면 없는 딸깍이 엔진이 한다(무선 디버깅 불필요).
+ * 앱에서 페어링을 마치고 무선 디버깅을 켠 상태에서 동작한다.
  */
 class MuteTileService : TileService() {
     private val main = Handler(Looper.getMainLooper())
+    private var changing = false
 
     override fun onStartListening() {
         refresh()
     }
 
     override fun onClick() {
-        if (!Engine.isInstalled(this)) {
-            Toast.makeText(this, "먼저 '카메라 무음딸깍이' 앱에서 딸깍이 엔진을 설치하세요.", Toast.LENGTH_LONG).show()
+        if (changing) return
+        if (!CameraMute.isPaired(this)) {
+            Toast.makeText(this, "먼저 카메라 무음딸깍이 앱에서 페어링하세요.", Toast.LENGTH_LONG).show()
             return
         }
-        val mute = CameraMute.readValueDirect(this) != CameraMute.MUTE_VALUE
+        changing = true
         thread(name = "tile") {
-            val result = runCatching { Engine.setMute(this, mute) }
+            val result = runCatching { CameraMute.toggleValue(this) }
             main.post {
+                changing = false
                 val text = result.fold(
-                    onSuccess = { if (mute) "카메라 셔터음: 무음" else "카메라 셔터음: 켜짐" },
+                    onSuccess = { "카메라 셔터음: ${CameraMute.describe(it)}" },
                     onFailure = { it.message ?: "바꾸지 못했습니다." },
                 )
                 Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
@@ -39,13 +42,14 @@ class MuteTileService : TileService() {
 
     private fun refresh() {
         val tile = qsTile ?: return
-        if (!Engine.isInstalled(this)) {
+        if (!CameraMute.isPaired(this)) {
             tile.state = Tile.STATE_UNAVAILABLE
-            tile.subtitle = "엔진 설치 필요"
+            tile.subtitle = "앱에서 페어링 필요"
         } else {
-            val muted = CameraMute.readValueDirect(this) == CameraMute.MUTE_VALUE
-            tile.state = if (muted) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            tile.subtitle = if (muted) "무음" else "셔터음 켜짐"
+            val result = CameraMute.readDirect(this)
+            val value = result.getOrNull()
+            tile.state = if (value == CameraMute.MUTE_VALUE) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            tile.subtitle = if (result.isSuccess) CameraMute.describe(value) else "상태 확인 전"
         }
         tile.updateTile()
     }

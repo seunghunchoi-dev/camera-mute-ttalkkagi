@@ -10,14 +10,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
-    <!-- 화면 없는 딸깍이 엔진(com.gwchoi.cameramute.toggle)을 부를 권한. 같은 서명 키의 앱끼리만 허용 -->
-    <permission
-        android:name="com.gwchoi.cameramute.permission.CONTROL"
-        android:protectionLevel="signature" />
-    <uses-permission android:name="com.gwchoi.cameramute.permission.CONTROL" />
+    <!-- 이전 딸깍이 엔진의 삭제 여부를 사용자가 시스템 화면에서 확인한다. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <queries>
         <package android:name="com.samsung.android.app.routines" />
+        <!-- 이전 버전에서 따로 설치한 앱의 삭제를 안내하기 위해 조회 -->
         <package android:name="com.gwchoi.cameramute.toggle" />
     </queries>
 
@@ -45,7 +43,7 @@
             android:exported="false"
             android:foregroundServiceType="shortService" />
 
-        <!-- 빠른 설정(알림창 위 버튼) 타일. 딸깍이 엔진이 있으면 디버깅 없이 바꾼다 -->
+        <!-- 무선 디버깅으로 셔터음을 바꾸는 빠른 설정 타일 -->
         <service
             android:name=".MuteTileService"
             android:exported="true"

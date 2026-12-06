@@ -14,8 +14,8 @@ android {
         applicationId = "com.gwchoi.cameramute"
         minSdk = 30          // 무선 디버깅(페어링 코드)은 안드로이드 11부터
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.1.3"
+        versionCode = 9
+        versionName = "2.2.1"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
@@ -34,6 +34,7 @@ android {
     buildTypes {
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -46,17 +47,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
-    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/toggleApk"))
 }
-
-// 딸깍이 엔진(:toggle)을 빌드해 assets/toggle.apk 로 넣는다. 무선 디버깅으로 대신 설치해 주기 위함.
-val copyToggleApk by tasks.registering(Copy::class) {
-    dependsOn(":toggle:assembleRelease")
-    from(project(":toggle").layout.buildDirectory.file("outputs/apk/release/toggle-release.apk"))
-    into(layout.buildDirectory.dir("generated/toggleApk"))
-    rename { "toggle.apk" }
-}
-tasks.named("preBuild") { dependsOn(copyToggleApk) }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))

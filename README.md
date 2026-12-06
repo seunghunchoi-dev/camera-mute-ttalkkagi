@@ -6,24 +6,18 @@
 
 <p align="center">
   삼성 갤럭시의 <b>카메라 셔터음 강제 설정을 휴대폰만으로 해제</b>하는 안드로이드 앱<br>
-  PC도 케이블도 루팅도 필요 없습니다. 처음 한 번만 설정하면 그 뒤로는 <b>버튼 한 번</b>으로 켜고 끕니다.
+  PC도 케이블도 루팅도 필요 없습니다. 무선 디버깅을 켜면 <b>버튼 한 번</b>으로 셔터음을 바꿀 수 있습니다.
 </p>
 
 <p align="center">
-  <b><a href="../../releases/latest">⬇ 다운로드</a></b> ·
-  <b><a href="../../wiki">📖 사용설명서 (Wiki)</a></b> ·
-  <b><a href="../../wiki/4-마무리와-문제-해결">🛠 문제 해결</a></b>
+  녹도소프트(NokdoSoft) · 개인용 무료 배포<br>
+  <b><a href="../../releases/latest">⬇ 다운로드</a></b> · <b><a href="../../releases/latest/download/CameraMuteTtalkkagi-Manual.pdf">📖 PDF 사용설명서</a></b>
 </p>
-
-| 무음 켜고 끄기 | 딸깍이 엔진 설치됨 | 빠른 설정 버튼 |
-|:---:|:---:|:---:|
-| <img src="https://raw.githubusercontent.com/wiki/seunghunchoi-dev/camera-mute-ttalkkagi/images/19_23_muted.png" width="230"> | <img src="https://raw.githubusercontent.com/wiki/seunghunchoi-dev/camera-mute-ttalkkagi/images/18_41_engine_ok.png" width="230"> | <img src="https://raw.githubusercontent.com/wiki/seunghunchoi-dev/camera-mute-ttalkkagi/images/21_36_qs_add.png" width="230"> |
 
 ## 특징
 
 - **휴대폰 단독** — 휴대폰에 들어 있는 '무선 디버깅' 기능으로 스스로 설정을 바꿉니다
-- **터치 한 번** — 딸깍이 엔진을 한 번 설치하면 무선 디버깅 없이 앱 버튼이나 빠른 설정 [무음딸깍이] 버튼으로 바로 전환
-- **자동 무음 유지** — 재시작이나 업데이트로 셔터음이 다시 켜지면 저절로 무음으로 돌려놓습니다
+- **빠른 설정 타일** — 페어링한 뒤 무선 디버깅을 켜면 앱 버튼이나 빠른 설정 [무음딸깍이]에서 전환할 수 있습니다
 - **원래대로 되돌리기** — 언제든 셔터음을 원래 상태로 복구
 - **빅스비 루틴 추가** — "카메라를 켜면 소리 모드 무음" 루틴을 '모드 및 루틴' 앱에 바로 띄워줍니다
 
@@ -39,14 +33,12 @@ system / csc_pref_camera_forced_shuttersound_key
 
 1. [Releases](../../releases/latest)에서 `CameraMuteTtalkkagi.apk` 를 받아 설치합니다.
 2. 앱의 안내대로 **개발자 옵션 → 무선 디버깅**을 켜고, 알림에서 페어링 코드를 입력합니다.
-3. **[딸깍이 엔진 설치]** 를 누른 뒤 **[무음 적용]** 을 누릅니다.
-4. 설정이 끝나면 무선 디버깅은 꺼도 됩니다.
+3. **[무음 적용]** 을 누르고 카메라 앱을 완전히 닫았다 다시 엽니다.
+4. 설정이 끝나면 무선 디버깅을 꺼도 됩니다. 다음에 셔터음 설정을 바꿀 때 다시 켜세요.
 
-사진과 함께 보는 자세한 순서는 **[사용설명서 (Wiki)](../../wiki)** 에 있습니다. 인쇄용 PDF는 [Releases](../../releases/latest)에 있습니다.
+One UI 업데이트로 셔터음 설정이 초기화되면 무선 디버깅을 켠 뒤 **[무음 적용]** 을 다시 누르세요.
 
-> 엔진을 설치할 때 '안전하지 않은 앱 차단됨' 창이 뜨면 **[세부정보 더보기] → [무시하고 설치하기]** 를 누르세요.
-> '딸깍이 엔진'은 시스템 설정을 바꾸기 위해 옛 안드로이드 방식으로 만든 보조 앱이라 나오는 경고입니다.
-> 화면이 없고, 같은 서명 키로 만든 '카메라 무음딸깍이' 앱만 조작할 수 있습니다.
+v2.1.3 이하에서 업데이트했다면 첫 실행의 Android 삭제 확인 창에서 기존 엔진을 삭제할 수 있습니다. 취소했다면 앱의 **[딸깍이 엔진 앱 정보 열기]** 에서 나중에 삭제할 수 있습니다. 앱이 삭제 전 상태를 확인했다면 **[이전 설정 다시 적용]** 버튼이 표시됩니다. 기존 페어링이 유효하면 다시 페어링할 필요는 없습니다.
 
 ## 주의
 
@@ -58,9 +50,11 @@ system / csc_pref_camera_forced_shuttersound_key
 ## 라이선스
 
 ```
-Copyright (c) 2026 최승훈. All rights reserved.
-https://gwchoi.com · gwchoi96@gmail.com
+Copyright (c) 2026 최승훈 (녹도소프트(NokdoSoft)). All rights reserved.
+https://gwchoi.com · nokdosoft@gmail.com
 ```
+
+**무단 배포 금지.** 앱과 설명서를 공유할 때는 공식 배포 링크를 이용해 주세요.
 
 **소스 공개 소프트웨어이며 오픈소스가 아닙니다.** 소스는 투명성을 위해 공개합니다.
 
@@ -80,7 +74,6 @@ Galaxy, One UI, 빅스비는 삼성전자의 상표이며, 이 앱은 삼성전�
 
 - JDK 17, Android SDK(platform 35)가 필요합니다.
 - `local.properties` 에 `sdk.dir` 를 적고, 서명용 `keystore.properties`·키 파일을 직접 준비한 뒤 `gradlew assembleRelease` 를 실행합니다.
-- `app` 모듈이 본 앱, `toggle` 모듈이 '딸깍이 엔진'(targetSdk 22, 화면 없음)입니다. 엔진 APK는 빌드 때 본 앱 안에 함께 들어갑니다.
 - 무선 디버깅 페어링(SPAKE2)과 ADB 프로토콜은 외부 라이브러리 없이 직접 구현했습니다.
 
 </details>

@@ -11,7 +11,7 @@ internal object Ed25519 {
     val L: BigInteger = BigInteger.ONE.shiftLeft(252).add(BigInteger("27742317777372353535851937790883648493"))
     private val D: BigInteger = BigInteger.valueOf(-121665)
         .multiply(BigInteger.valueOf(121666).modInverse(Q)).mod(Q)
-    private val SQRT_M1: BigInteger = BigInteger.TWO.modPow(Q.subtract(BigInteger.ONE).shiftRight(2), Q)
+    private val SQRT_M1: BigInteger = BigInteger.valueOf(2).modPow(Q.subtract(BigInteger.ONE).shiftRight(2), Q)
 
     data class Point(val x: BigInteger, val y: BigInteger)
 

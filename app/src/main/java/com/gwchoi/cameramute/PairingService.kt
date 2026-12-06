@@ -142,7 +142,7 @@ class PairingService : Service() {
         notify(
             baseNotification()
                 .setContentTitle("페어링 완료")
-                .setContentText("눌러서 앱으로 돌아가 [딸깍이 엔진 설치]를 누르세요.")
+                .setContentText("눌러서 앱으로 돌아가 [무음 적용]을 누르세요.")
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setOngoing(false)

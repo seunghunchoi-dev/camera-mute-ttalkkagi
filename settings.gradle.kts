@@ -14,4 +14,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = "CameraMuteTtalkkagi"
 include(":app")
-include(":toggle")

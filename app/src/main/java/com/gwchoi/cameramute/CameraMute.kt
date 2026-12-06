@@ -3,6 +3,7 @@ package com.gwchoi.cameramute
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.gwchoi.cameramute.adb.AdbClient
@@ -21,23 +22,52 @@ object CameraMute {
     const val MUTE_VALUE = "0"
     const val UNMUTE_VALUE = "1"
 
+    const val LEGACY_ENGINE_PACKAGE = "com.gwchoi.cameramute.toggle"
+
     private const val HOST = "127.0.0.1"
     private const val PREFS = "camera_mute"
     private const val PREF_PORT = "connect_port"
     private const val PREF_PAIRED = "paired"
+    private const val PREF_ENGINE_REMOVAL_PROMPT_SHOWN = "engine_removal_prompt_shown"
+    private const val PREF_BEFORE_ENGINE_REMOVAL = "before_engine_removal"
 
     class WirelessDebuggingOffException : IOException("무선 디버깅이 꺼져 있거나 Wi-Fi에 연결되어 있지 않습니다.")
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun hasLegacyEngine(context: Context): Boolean = try {
+        context.packageManager.getPackageInfo(LEGACY_ENGINE_PACKAGE, 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    fun shouldShowLegacyEngineRemovalPrompt(context: Context): Boolean {
+        val prefs = prefs(context)
+        if (prefs.getBoolean(PREF_ENGINE_REMOVAL_PROMPT_SHOWN, false)) return false
+        prefs.edit().putBoolean(PREF_ENGINE_REMOVAL_PROMPT_SHOWN, true).apply()
+        return true
+    }
+
+    fun rememberValueBeforeEngineRemoval(context: Context) {
+        val value = readDirect(context).getOrNull()
+        val edit = prefs(context).edit()
+        if (value == MUTE_VALUE || value == UNMUTE_VALUE) {
+            edit.putString(PREF_BEFORE_ENGINE_REMOVAL, value)
+        } else {
+            edit.remove(PREF_BEFORE_ENGINE_REMOVAL)
+        }
+        edit.apply()
+    }
+
+    fun valueBeforeEngineRemoval(context: Context): String? =
+        prefs(context).getString(PREF_BEFORE_ENGINE_REMOVAL, null)
 
     fun isPaired(context: Context) = prefs(context).getBoolean(PREF_PAIRED, false)
 
     fun setPaired(context: Context, paired: Boolean) {
         prefs(context).edit().putBoolean(PREF_PAIRED, paired).apply()
     }
-
-    /** ADB 없이 읽어 본다. 막혀 있거나 설정이 없으면 null. */
-    fun readValueDirect(context: Context): String? = readDirect(context).getOrNull()
 
     /** 읽기 자체가 막힌 것(실패)과 설정이 없는 것(성공, null)을 구분해서 돌려준다. */
     fun readDirect(context: Context): Result<String?> = runCatching {
@@ -55,11 +85,26 @@ object CameraMute {
 
     fun readValue(context: Context): String? = withAdb(context) { readValue(it) }
 
-    fun setValue(context: Context, value: String): String? = withAdb(context) { adb ->
-        adb.shell("settings put system $SHUTTER_KEY $value")
-        val applied = readValue(adb)
-        if (applied != value) throw IOException("값이 반영되지 않았습니다(현재 값: ${describe(applied)}).")
-        applied
+    @Synchronized
+    fun setValue(context: Context, value: String): String = changeValue(context) { value }
+
+    @Synchronized
+    fun toggleValue(context: Context): String = changeValue(context) { adb ->
+        if (readValue(adb) == MUTE_VALUE) UNMUTE_VALUE else MUTE_VALUE
+    }
+
+    private fun changeValue(context: Context, desiredValue: (AdbClient) -> String): String {
+        val applied = withAdb(context) { adb ->
+            val value = desiredValue(adb)
+            adb.shell("settings put system $SHUTTER_KEY $value")
+            val current = readValue(adb)
+            if (current != value) throw IOException("값이 반영되지 않았습니다(현재 값: ${describe(current)}).")
+            value
+        }
+        if (!hasLegacyEngine(context)) {
+            prefs(context).edit().remove(PREF_BEFORE_ENGINE_REMOVAL).apply()
+        }
+        return applied
     }
 
     /** 작업을 마친 뒤 무선 디버깅을 끈다. 끄는 순간 연결이 끊기므로 응답은 기다리지 않는다. */
@@ -116,44 +161,6 @@ object CameraMute {
             discovery.stop()
         }
         return synchronized(found) { found.toList() }
-    }
-
-    // ------------------------------------------------------------- 딸깍이 엔진
-
-    /**
-     * 함께 넣어 둔 '딸깍이 엔진' APK(targetSdk 22, 화면 없음)를 무선 디버깅 셸로 설치한다.
-     * 안드로이드 14부터는 이런 앱을 일반 방법으로 설치할 수 없어 셸의 우회 옵션이 필요하다.
-     * 설치 중 Play 프로텍트 경고가 뜨면 사용자가 [무시하고 설치하기]를 눌러야 하므로 넉넉히 기다린다.
-     */
-    fun installEngine(context: Context) {
-        val dir = context.getExternalFilesDir(null) ?: throw IOException("임시 폴더를 만들 수 없습니다.")
-        val apk = File(dir, "engine.apk")
-        context.assets.open("toggle.apk").use { input -> apk.outputStream().use { input.copyTo(it) } }
-        try {
-            val bypass = if (android.os.Build.VERSION.SDK_INT >= 34) "--bypass-low-target-sdk-block " else ""
-            // 시스템은 앱 외부 폴더(fuse)를 직접 못 읽으므로 셸 임시 폴더로 옮겨서 설치한다
-            val tmp = "/data/local/tmp/gcm-engine.apk"
-            // pm install 은 기본으로 모든 사용자 공간(듀얼 앱·보안 폴더 등)에 설치한다. 지금 사용자에게만 설치한다.
-            val user = android.os.Process.myUid() / 100_000
-            val out = withAdb(context) { adb ->
-                adb.shell(
-                    "cp '${apk.absolutePath}' $tmp && pm install -r --user $user $bypass$tmp; rm -f $tmp",
-                    timeoutMs = 180_000,
-                )
-            }.trim()
-            if (!out.contains("Success")) {
-                val reason = when {
-                    out.contains("VERIFICATION", ignoreCase = true) || out.contains("rejected", ignoreCase = true) ->
-                        "Play 프로텍트가 설치를 막았습니다. 다시 시도해 경고 창에서 [세부정보 더보기 → 무시하고 설치하기]를 누르세요."
-                    out.contains("DEPRECATED_SDK", ignoreCase = true) ->
-                        "이 휴대폰은 딸깍이 엔진의 설치를 허용하지 않습니다."
-                    else -> "설치하지 못했습니다: ${out.lineSequence().lastOrNull { it.isNotBlank() } ?: "응답 없음"}"
-                }
-                throw IOException(reason)
-            }
-        } finally {
-            apk.delete()
-        }
     }
 
     // ------------------------------------------------------------- 빅스비 루틴

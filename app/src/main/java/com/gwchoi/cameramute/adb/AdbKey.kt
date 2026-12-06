@@ -76,7 +76,7 @@ class AdbKey private constructor(
             val n = key.modulus
             val r32 = BigInteger.ONE.shiftLeft(32)
             val n0inv = n.mod(r32).modInverse(r32).negate().mod(r32)
-            val rr = BigInteger.ONE.shiftLeft(2048).modPow(BigInteger.TWO, n)
+            val rr = BigInteger.ONE.shiftLeft(2048).modPow(BigInteger.valueOf(2), n)
             return ByteBuffer.allocate(4 + 4 + 256 + 256 + 4).order(ByteOrder.LITTLE_ENDIAN).apply {
                 putInt(2048 / 32)
                 putInt(n0inv.toInt())
