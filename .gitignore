@@ -9,3 +9,14 @@ keystore.properties
 *.iml
 *.apk
 .kotlin/
+
+# Local development notes, assistant files, and manual working files
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.agents/
+.claude/
+.codex/
+/prompts/
+/prompt*.md
+/manual/
