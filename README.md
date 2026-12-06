@@ -11,7 +11,7 @@
 
 <p align="center">
   녹도소프트(NokdoSoft) · 개인용 무료 배포<br>
-  <b><a href="../../releases/latest">⬇ 다운로드</a></b> · <b><a href="../../releases/latest/download/CameraMuteTtalkkagi-Manual.pdf">📖 PDF 사용설명서</a></b>
+  <b><a href="../../releases/latest">⬇ 다운로드</a></b> · <b><a href="../../releases/latest/download/CameraMuteTtalkkagi-Manual.pdf">📖 PDF 사용설명서</a></b> · <b><a href="../../wiki">웹 사용설명서</a></b>
 </p>
 
 ## 특징
